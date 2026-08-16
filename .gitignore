@@ -41,3 +41,11 @@ src/icons/skin/build-icons/icons/*.png
 
 # CMake build directory
 build/
+build-*/
+
+# Local streaming-fork development artifacts
+.arm64-build.pid
+.cdp_*.py
+.runtime-stream-test.py
+.qbt-streaming-deploy.patch
+.qbt-streaming-deploy.patch.gz.b64

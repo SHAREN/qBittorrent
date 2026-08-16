@@ -1,0 +1,41 @@
+FROM debian:trixie
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    cmake \
+    libboost-dev \
+    libqt6sql6-sqlite \
+    libssl-dev \
+    libtorrent-rasterbar-dev \
+    ninja-build \
+    pkg-config \
+    python3 \
+    qt6-base-dev \
+    qt6-base-private-dev \
+    qt6-l10n-tools \
+    qt6-tools-dev \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY . .
+
+RUN cmake -B build-arm64 -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DGUI=OFF \
+        -DTESTING=OFF \
+        -DSTACKTRACE=OFF \
+        -DSYSTEMD=OFF \
+        -DVERBOSE_CONFIGURE=ON \
+    && cmake --build build-arm64 --target qbittorrent-nox -j4 \
+    && install -Dm755 build-arm64/qbittorrent-nox /app/qbittorrent-nox
+
+ENV HOME=/config \
+    XDG_CONFIG_HOME=/config \
+    XDG_DATA_HOME=/config \
+    LANG=C.UTF-8
+
+ENTRYPOINT ["/app/qbittorrent-nox"]
